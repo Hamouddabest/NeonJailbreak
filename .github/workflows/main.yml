@@ -1,21 +1,48 @@
 
-name: NeonJailbreak
-options:
-  bundleIdPrefix: com.neonfrag
-  deploymentTarget:
-    iOS: "17.0"
-targets:
-  NeonJailbreak:
-    type: application
-    platform: iOS
-    sources:
-      - Sources
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.neonfrag.neonjailbreak
-        PRODUCT_NAME: NeonJailbreak
-        INFOPLIST_KEY_CFBundleDisplayName: NeonJailbreak
-        SWIFT_VERSION: "5.0"
-        TARGETED_DEVICE_FAMILY: "1,2"
-        GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGNING_ALLOWED: NO
+name: Build NeonJailbreak IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "NeonJailbreakApp/**"
+      - ".github/workflows/main.yml"
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: NeonJailbreakApp
+        run: xcodegen generate
+
+      - name: Build app
+        working-directory: NeonJailbreakApp
+        run: |
+          xcodebuild \
+            -project NeonJailbreak.xcodeproj \
+            -scheme NeonJailbreak \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/build"
+
+      - name: Package IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/build/NeonJailbreak.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -r "$GITHUB_WORKSPACE/NeonJailbreak-unsigned.ipa" Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeonJailbreak-unsigned-IPA
+          path: NeonJailbreak-unsigned.ipa
