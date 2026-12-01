@@ -1,0 +1,21 @@
+
+name: NeonJailbreak
+options:
+  bundleIdPrefix: com.neonfrag
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  NeonJailbreak:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neonfrag.neonjailbreak
+        PRODUCT_NAME: NeonJailbreak
+        INFOPLIST_KEY_CFBundleDisplayName: NeonJailbreak
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
